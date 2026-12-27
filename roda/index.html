@@ -37,7 +37,19 @@
 <div data-montador></div>
 <section class="carta esfihas" id="esfihas">
   <h2>Esfihas</h2>
-  <img class="esfihas-foto" src="" data-img-esfihas alt="Esfihas da Big Pizza, abertas e fechadas, servidas com limão" width="900" height="600" loading="lazy">
+  <div class="ec" data-ec>
+    <div class="ec-vp">
+      <ul class="ec-trilha">
+        <li><img data-ec-img="carne" src="" alt="Esfiha de Carne" width="480" height="480" loading="lazy"></li>
+        <li><img data-ec-img="queijo" src="" alt="Esfiha de Queijo" width="480" height="480" loading="lazy"></li>
+        <li><img data-ec-img="calabresa" src="" alt="Esfiha de Calabresa" width="480" height="480" loading="lazy"></li>
+        <li><img data-ec-img="brocolis" src="" alt="Esfiha de Brócolis com Alho" width="480" height="480" loading="lazy"></li>
+      </ul>
+    </div>
+    <button type="button" class="ec-seta ec-esq" aria-label="Esfiha anterior">‹</button>
+    <button type="button" class="ec-seta ec-dir" aria-label="Próxima esfiha">›</button>
+    <div class="ec-pontos" data-ec-pontos></div>
+  </div>
   <ul class="esfihas-lista">
     <li><b>Esfiha de Carne</b><span>Carne temperada, aberta, assada na hora.</span><span class="preco">R$ 6,50</span><a class="botao vazado" target="_blank" rel="noopener">Pedir pelo WhatsApp</a></li>
     <li><b>Esfiha de Queijo</b><span>Recheio generoso de queijo derretido.</span><span class="preco">R$ 6,50</span><a class="botao vazado" target="_blank" rel="noopener">Pedir pelo WhatsApp</a></li>
@@ -74,8 +86,42 @@
     const nome = li.querySelector("b").textContent, a = li.querySelector("a");
     a.href = wa(`Olá! Quero pedir: 1x ${nome} — Big Pizza`);
   });
-  const img = document.querySelector("[data-img-esfihas]");
-  if (img && window.IMG_BP) img.src = IMG_BP.esfihasHero;
+  const chaves = {carne:"esfihaCarne",queijo:"esfihaQueijo",calabresa:"esfihaCalabresa",brocolis:"esfihaBrocolis"};
+  if (window.IMG_BP) {
+    document.querySelectorAll("[data-ec-img]").forEach((img) => {
+      const chave = chaves[img.dataset.ecImg];
+      if (chave && IMG_BP[chave]) img.src = IMG_BP[chave];
+    });
+  }
+  const ec = document.querySelector("[data-ec]");
+  if (ec) {
+    const vp = ec.querySelector(".ec-vp");
+    const itens = [...ec.querySelectorAll(".ec-trilha li")];
+    const pontosWrap = ec.querySelector("[data-ec-pontos]");
+    const pontos = itens.map((_, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", `Ir para o slide ${i + 1}`);
+      b.addEventListener("click", () => irPara(i));
+      pontosWrap.appendChild(b);
+      return b;
+    });
+    const atualizar = () => {
+      const i = Math.round(vp.scrollLeft / vp.clientWidth);
+      pontos.forEach((b, j) => b.classList.toggle("on", j === i));
+    };
+    const irPara = (i) => vp.scrollTo({left: i * vp.clientWidth, behavior: "smooth"});
+    ec.querySelector(".ec-esq").addEventListener("click", () => {
+      const i = Math.round(vp.scrollLeft / vp.clientWidth);
+      irPara(Math.max(0, i - 1));
+    });
+    ec.querySelector(".ec-dir").addEventListener("click", () => {
+      const i = Math.round(vp.scrollLeft / vp.clientWidth);
+      irPara(Math.min(itens.length - 1, i + 1));
+    });
+    vp.addEventListener("scroll", () => { clearTimeout(vp._t); vp._t = setTimeout(atualizar, 80); }, {passive: true});
+    atualizar();
+  }
 })();
 </script>
 </body>
