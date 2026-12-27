@@ -1,10 +1,9 @@
 // Cardápio real da Big Pizza (Ilha Comprida). Preços e descrições informados pelo proprietário.
 // Campos preparadoNaCasa/bebidaAlcoolica seguem a reforma tributária 2027 (CBS/IBS) — não aparecem para o cliente.
 
-// Fotos reaproveitadas do acervo público do modelo (mesmo sabor/estilo); "borda-paozinho" usa foto real própria (comum/imagens-bp.js).
+// Fotos reaproveitadas do acervo público do modelo (mesmo sabor/estilo); "mussarela" e "borda-paozinho" usam foto real própria (comum/fotos e comum/imagens-bp.js).
 window.FOTO_MAP = {
   marguerita: "https://mauriciosant-ia-go.github.io/modelos-pizzaria/comum/fotos/margherita",
-  mussarela: "https://mauriciosant-ia-go.github.io/modelos-pizzaria/comum/fotos/margherita",
   calabresa: "https://mauriciosant-ia-go.github.io/modelos-pizzaria/comum/fotos/calabresa",
   "quatro-queijos": "https://mauriciosant-ia-go.github.io/modelos-pizzaria/comum/fotos/quatro-queijos",
   "frango-catupiry": "https://mauriciosant-ia-go.github.io/modelos-pizzaria/comum/fotos/frango-catupiry",
