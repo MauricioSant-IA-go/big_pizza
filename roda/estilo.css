@@ -54,8 +54,9 @@ footer{display:flex;flex-wrap:wrap;gap:8px 28px;padding:26px clamp(18px,4vw,56px
 .ec-vp{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}
 .ec-vp::-webkit-scrollbar{display:none}
 .ec-trilha{list-style:none;margin:0;padding:0;display:flex}
-.ec-trilha li{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1/1}
-.ec-trilha img{width:100%;height:100%;object-fit:cover;display:block}
+.ec-trilha li{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:1/1;position:relative;overflow:hidden;background:#caa06c url(https://mauriciosant-ia-go.github.io/modelos-pizzaria/roda/mesa.webp) center/cover}
+.ec-trilha li::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,transparent 48%,#2a120833 100%)}
+.ec-trilha img{width:78%;height:78%;object-fit:contain;display:block;position:relative;z-index:1;margin:11% auto;filter:drop-shadow(0 14px 18px rgba(20,8,2,.45))}
 .ec-seta{position:absolute;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;border:2px solid var(--farinha,#fff1d6);background:#2a1208b3;color:#fff1d6;font-size:1.3rem;line-height:1;cursor:pointer}
 .ec-seta:hover{background:#2a1208}
 .ec-esq{left:8px}.ec-dir{right:8px}
