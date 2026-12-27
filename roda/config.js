@@ -24,5 +24,5 @@ window.CONFIG = {
   fidelidade: { selos: 10, premio: 50 },
   sistema: true,
   montador: true,
-  demo: false
+  demo: true
 };
