@@ -37,18 +37,21 @@
 <div data-montador></div>
 <section class="carta esfihas" id="esfihas">
   <h2>Esfihas</h2>
-  <div class="ec" data-ec>
-    <div class="ec-vp">
-      <ul class="ec-trilha">
-        <li><img data-ec-img="carne" src="" alt="Esfiha de Carne" width="480" height="480" loading="lazy"></li>
-        <li><img data-ec-img="queijo" src="" alt="Esfiha de Queijo" width="480" height="480" loading="lazy"></li>
-        <li><img data-ec-img="calabresa" src="" alt="Esfiha de Calabresa" width="480" height="480" loading="lazy"></li>
-        <li><img data-ec-img="brocolis" src="" alt="Esfiha de Brócolis com Alho" width="480" height="480" loading="lazy"></li>
-      </ul>
+  <div class="mw" data-mw>
+    <div class="mw-palco">
+      <div class="mw-cena" data-mw-cena>
+        <div class="mw-roda"></div>
+        <div class="mw-lugar" data-mw-item="carne"><img data-mw-img="carne" src="" alt="Esfiha de Carne" width="480" height="480" loading="lazy"></div>
+        <div class="mw-lugar" data-mw-item="queijo"><img data-mw-img="queijo" src="" alt="Esfiha de Queijo" width="480" height="480" loading="lazy"></div>
+        <div class="mw-lugar" data-mw-item="calabresa"><img data-mw-img="calabresa" src="" alt="Esfiha de Calabresa" width="480" height="480" loading="lazy"></div>
+        <div class="mw-lugar" data-mw-item="brocolis"><img data-mw-img="brocolis" src="" alt="Esfiha de Brócolis com Alho" width="480" height="480" loading="lazy"></div>
+      </div>
     </div>
-    <button type="button" class="ec-seta ec-esq" aria-label="Esfiha anterior">‹</button>
-    <button type="button" class="ec-seta ec-dir" aria-label="Próxima esfiha">›</button>
-    <div class="ec-pontos" data-ec-pontos></div>
+    <div class="mw-girar">
+      <button type="button" data-mw-volta aria-label="Esfiha anterior">‹</button>
+      <span data-mw-conta></span>
+      <button type="button" data-mw-vai aria-label="Próxima esfiha">›</button>
+    </div>
   </div>
   <ul class="esfihas-lista">
     <li><b>Esfiha de Carne</b><span>Carne temperada, aberta, assada na hora.</span><span class="preco">R$ 6,50</span><a class="botao vazado" target="_blank" rel="noopener">Pedir pelo WhatsApp</a></li>
@@ -88,39 +91,60 @@
   });
   const chaves = {carne:"esfihaCarne",queijo:"esfihaQueijo",calabresa:"esfihaCalabresa",brocolis:"esfihaBrocolis"};
   if (window.IMG_BP) {
-    document.querySelectorAll("[data-ec-img]").forEach((img) => {
-      const chave = chaves[img.dataset.ecImg];
+    document.querySelectorAll("[data-mw-img]").forEach((img) => {
+      const chave = chaves[img.dataset.mwImg];
       if (chave && IMG_BP[chave]) img.src = IMG_BP[chave];
     });
   }
-  const ec = document.querySelector("[data-ec]");
-  if (ec) {
-    const vp = ec.querySelector(".ec-vp");
-    const itens = [...ec.querySelectorAll(".ec-trilha li")];
-    const pontosWrap = ec.querySelector("[data-ec-pontos]");
-    const pontos = itens.map((_, i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.setAttribute("aria-label", `Ir para o slide ${i + 1}`);
-      b.addEventListener("click", () => irPara(i));
-      pontosWrap.appendChild(b);
-      return b;
-    });
-    const atualizar = () => {
-      const i = Math.round(vp.scrollLeft / vp.clientWidth);
-      pontos.forEach((b, j) => b.classList.toggle("on", j === i));
+  const mw = document.querySelector("[data-mw]");
+  if (mw) {
+    const cena = mw.querySelector("[data-mw-cena]");
+    const lugares = [...mw.querySelectorAll(".mw-lugar")];
+    const nomes = {carne:"Esfiha de Carne",queijo:"Esfiha de Queijo",calabresa:"Esfiha de Calabresa",brocolis:"Esfiha de Brócolis com Alho"};
+    const n = lugares.length, passo = 360 / n;
+    const conta = mw.querySelector("[data-mw-conta]");
+    let pos = 0, arrastando = false, inicioX = 0, posInicio = 0;
+
+    const pinta = (p) => {
+      lugares.forEach((lug, i) => {
+        let d = i - p;
+        d = ((d + n / 2) % n + n) % n - n / 2; // caminho mais curto
+        const s = Math.max(0, 1 - Math.abs(d) / 2.2);
+        lug.style.transform = `rotate(${d * passo}deg) translateY(calc(var(--R) * -1)) scale(${(0.62 + 0.38 * s).toFixed(3)})`;
+        lug.style.opacity = s <= 0.02 ? "0" : "1";
+        lug.style.zIndex = s > 0.99 ? "2" : "1";
+        const img = lug.querySelector("img");
+        img.style.filter = s > 0.99 ? "none" : `brightness(${(0.55 + 0.45 * s).toFixed(3)}) drop-shadow(0 14px 18px rgba(20,8,2,.45))`;
+      });
+      const foco = ((Math.round(p) % n) + n) % n;
+      if (conta) conta.textContent = `${foco + 1} de ${n} — ${nomes[lugares[foco].dataset.mwItem]}`;
     };
-    const irPara = (i) => vp.scrollTo({left: i * vp.clientWidth, behavior: "smooth"});
-    ec.querySelector(".ec-esq").addEventListener("click", () => {
-      const i = Math.round(vp.scrollLeft / vp.clientWidth);
-      irPara(Math.max(0, i - 1));
+
+    const irPara = (p) => { pos = ((p % n) + n) % n; cena.style.transition = "transform .6s cubic-bezier(.2,.8,.2,1)"; pinta(pos); };
+    mw.querySelector("[data-mw-volta]").addEventListener("click", () => irPara(pos - 1));
+    mw.querySelector("[data-mw-vai]").addEventListener("click", () => irPara(pos + 1));
+
+    const largura = () => mw.querySelector(".mw-palco").clientWidth || 1;
+    const aoMover = (clientX) => {
+      const delta = (clientX - inicioX) / largura() * 1.6;
+      pinta(posInicio - delta);
+    };
+    cena.addEventListener("pointerdown", (e) => {
+      arrastando = true; inicioX = e.clientX; posInicio = pos;
+      cena.style.transition = "none";
+      cena.setPointerCapture(e.pointerId);
     });
-    ec.querySelector(".ec-dir").addEventListener("click", () => {
-      const i = Math.round(vp.scrollLeft / vp.clientWidth);
-      irPara(Math.min(itens.length - 1, i + 1));
-    });
-    vp.addEventListener("scroll", () => { clearTimeout(vp._t); vp._t = setTimeout(atualizar, 80); }, {passive: true});
-    atualizar();
+    cena.addEventListener("pointermove", (e) => { if (arrastando) aoMover(e.clientX); });
+    const soltar = (e) => {
+      if (!arrastando) return;
+      arrastando = false;
+      const delta = (e.clientX - inicioX) / largura() * 1.6;
+      irPara(Math.round(posInicio - delta));
+    };
+    cena.addEventListener("pointerup", soltar);
+    cena.addEventListener("pointercancel", soltar);
+
+    pinta(0);
   }
 })();
 </script>
