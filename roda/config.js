@@ -20,7 +20,9 @@ window.CONFIG = {
   gratisAcima: 100,
   tempo: "40 a 55 min",
   meioAMeio: "media",
-  cupons: [],
+  cupons: [
+    { codigo: "VOLTA10", tipo: "porcento", valor: 10, texto: "10% de desconto para quem já pediu com a gente antes" }
+  ],
   fidelidade: { selos: 10, premio: 50 },
   sistema: true,
   montador: true,
