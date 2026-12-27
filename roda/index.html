@@ -105,11 +105,17 @@
     const conta = mw.querySelector("[data-mw-conta]");
     let pos = 0, arrastando = false, inicioX = 0, posInicio = 0;
 
+    const setAnimado = (ligado) => {
+      lugares.forEach((lug) => {
+        lug.style.transition = ligado ? "transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s" : "opacity .5s";
+      });
+    };
+
     const pinta = (p) => {
       lugares.forEach((lug, i) => {
-        let d = i - p;
-        d = ((d + n / 2) % n + n) % n - n / 2; // caminho mais curto
-        const s = Math.max(0, 1 - Math.abs(d) / 2.2);
+        const d = i - p; // ângulo contínuo (não normalizado): o giro nunca "volta pelo caminho curto"
+        const curto = ((d + n / 2) % n + n) % n - n / 2; // só para saber o quanto o item está em foco
+        const s = Math.max(0, 1 - Math.abs(curto) / 2.2);
         lug.style.transform = `rotate(${d * passo}deg) translateY(calc(var(--R) * -1)) scale(${(0.62 + 0.38 * s).toFixed(3)})`;
         lug.style.opacity = s <= 0.02 ? "0" : "1";
         lug.style.zIndex = s > 0.99 ? "2" : "1";
@@ -120,7 +126,7 @@
       if (conta) conta.textContent = `${foco + 1} de ${n} — ${nomes[lugares[foco].dataset.mwItem]}`;
     };
 
-    const irPara = (p) => { pos = ((p % n) + n) % n; cena.style.transition = "transform .6s cubic-bezier(.2,.8,.2,1)"; pinta(pos); };
+    const irPara = (p) => { pos = p; setAnimado(true); pinta(pos); };
     mw.querySelector("[data-mw-volta]").addEventListener("click", () => irPara(pos - 1));
     mw.querySelector("[data-mw-vai]").addEventListener("click", () => irPara(pos + 1));
 
@@ -131,7 +137,7 @@
     };
     cena.addEventListener("pointerdown", (e) => {
       arrastando = true; inicioX = e.clientX; posInicio = pos;
-      cena.style.transition = "none";
+      setAnimado(false);
       cena.setPointerCapture(e.pointerId);
     });
     cena.addEventListener("pointermove", (e) => { if (arrastando) aoMover(e.clientX); });
